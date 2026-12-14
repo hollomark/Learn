@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="author" content="SteveeeH">
+<title>Szociálpszichológia – próbavizsgák</title>
+<meta name="claude:search" content="Gyakorló próbavizsga-oldal egy egyetemi szociálpszichológia tárgyhoz: három időzített próbavizsga feleletválasztós, igaz–hamis és kifejtős kérdésekkel. A kitöltő visszaszámláló mellett halad a kérdéseken, visszaléphet, megjelölhet, majd beadás után pontszámot, becsült érdemjegyet, tételenkénti eredményt és magyarázatos javítást kap. Moodle-szerű kvíz, vizsgaszimulátor, gyakorlóteszt.">
+<style>
+:root{
+  --bg:#f4f6f7; --card:#ffffff; --ink:#18232b; --muted:#5d6b75; --line:#dbe3e7;
+  --brand:#1f5f6b; --brand-ink:#ffffff; --brand-soft:#e6f1f3;
+  --ok:#1b7a3d; --ok-soft:#e4f4e9; --bad:#b3362f; --bad-soft:#fbe8e6; --warn:#b86a12; --warn-soft:#fdf1e3;
+  --sel:#1f5f6b; --sel-soft:#dcedf0; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){ --bg:#11171b; --card:#1a2328; --ink:#e7eef1; --muted:#9db0ba; --line:#2d3a41;
+    --brand:#5fb3c1; --brand-ink:#0d1a1e; --brand-soft:#1d3238;
+    --ok:#5cc97f; --ok-soft:#173323; --bad:#ff8a80; --bad-soft:#3a1d1b; --warn:#f3b25f; --warn-soft:#3a2b17;
+    --sel:#5fb3c1; --sel-soft:#1f3a40; --shadow:none; }
+}
+:root[data-theme=dark]{ --bg:#11171b; --card:#1a2328; --ink:#e7eef1; --muted:#9db0ba; --line:#2d3a41;
+    --brand:#5fb3c1; --brand-ink:#0d1a1e; --brand-soft:#1d3238;
+    --ok:#5cc97f; --ok-soft:#173323; --bad:#ff8a80; --bad-soft:#3a1d1b; --warn:#f3b25f; --warn-soft:#3a2b17;
+    --sel:#5fb3c1; --sel-soft:#1f3a40; --shadow:none; }
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:1.55rem;margin:.2rem 0 .3rem;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:1.2rem 0 .6rem}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:.62em 1.05em;min-height:44px;font-weight:600}
+@media (hover:hover){.btn:hover{border-color:var(--brand)} .opt:hover{border-color:var(--brand)}}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;padding:.15em .6em;border-radius:99px;background:var(--brand-soft);color:var(--brand)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.examcard h3{margin:.1rem 0 .3rem;font-size:1.15rem}
+.examcard .meta{font-size:.9rem;color:var(--muted);margin-bottom:.8rem}
+.rules{font-size:.95rem}
+.rules li{margin:.25rem 0}
+
+/* exam layout */
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar .in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.topbar .title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.15rem;padding:.25em .6em;border-radius:8px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.timer.warn{background:var(--warn-soft);color:var(--warn)}
+.timer.crit{background:var(--bad-soft);color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.progress{height:4px;background:var(--line)}
+.progress>div{height:100%;background:var(--brand);transition:width .2s}
+.examgrid{display:grid;grid-template-columns:1fr;gap:16px;max-width:1080px;margin:0 auto;padding:16px}
+@media (min-width:900px){.examgrid{grid-template-columns:1fr 270px}}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:.6rem;flex-wrap:wrap}
+.qnum{font-weight:800;color:var(--brand)}
+.qtext{font-size:1.12rem;font-weight:600;margin:.2rem 0 1rem}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;min-height:52px}
+.opt .key{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:var(--muted)}
+.opt.sel{border-color:var(--sel);background:var(--sel-soft)}
+.opt.sel .key{background:var(--sel);border-color:var(--sel);color:var(--brand-ink)}
+.opt .txt{padding-top:2px}
+textarea{width:100%;min-height:260px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--brand)}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.flag.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.pal{height:42px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-weight:700;font-size:.9rem;position:relative;padding:0}
+.pal.ans{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.pal.cur{outline:2.5px solid var(--ink);outline-offset:1px}
+.pal.flg::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.pal.ess{border-style:dashed}
+.legend{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--line)}
+.legend .l1::before{background:var(--brand-soft);border-color:var(--brand)}
+.legend .l2::before{background:var(--warn);border-radius:50%;border-color:var(--warn)}
+.legend .l3::before{border-style:dashed}
+.side .card{position:sticky;top:76px}
+@media (max-width:899px){.side .card{position:static}}
+.kbd{font-size:.78rem;color:var(--muted);margin-top:10px}
+@media (hover:none){.kbd{display:none}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,15,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .card{max-width:480px;width:100%}
+.modal h3{margin:.1rem 0 .6rem}
+
+/* results */
+.scorebig{font-size:2.3rem;font-weight:800;line-height:1.1}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;background:var(--brand)}
+.bar.low>div{background:var(--bad)}
+.bar.mid>div{background:var(--warn)}
+.bar.high>div{background:var(--ok)}
+table.topics{width:100%;border-collapse:collapse;font-size:.93rem}
+table.topics td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.topics td.n{width:2.2em;color:var(--muted);font-weight:700}
+table.topics td.s{width:4.2em;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table.topics td.b{width:32%}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:.6rem 0 1rem}
+.filters .btn{min-height:38px;padding:.4em .85em;font-size:.92rem}
+.filters .btn.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.rev{margin-bottom:12px}
+.rev .ropt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;border:1px solid transparent;margin:4px 0}
+.rev .ropt.correct{background:var(--ok-soft);border-color:var(--ok)}
+.rev .ropt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.rev .mark{flex:0 0 1.4em;font-weight:800}
+.rev .expl{margin-top:10px;padding:10px 12px;border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 8px 8px 0;font-size:.95rem}
+.answerbox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.95rem;min-height:2.5em}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--ok)}
+.hist{font-size:.88rem;color:var(--muted);margin-top:.5rem}
+.notice{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-weight:600;margin-bottom:12px}
+.footer{font-size:.8rem;color:var(--muted);text-align:center;padding:24px 16px}
+@media (max-width:560px){
+  .scores{grid-template-columns:repeat(3,1fr);gap:8px}
+  .scores .card{padding:10px}
+  .scores .muted{font-size:.78rem}
+  .scorebig{font-size:1.35rem}
+  .scores .card > .muted:last-child{display:none}
+  table.topics td.b{width:22%}
+  table.topics{font-size:.86rem}
+}
+@media print{.topbar,.filters,.noprint{display:none!important} body{background:#fff}}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfrow .opt{justify-content:center;align-items:center;font-weight:700;font-size:1.05rem;min-height:60px}
+.stmt{font-size:1.12rem;font-weight:600;margin:.2rem 0 1rem;padding:12px 14px;border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 10px 10px 0}
+.typetag{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.grade{font-size:1.75rem;font-weight:800;line-height:1.15}
+table.gtab{border-collapse:collapse;font-size:.88rem;width:100%;margin-top:8px}
+table.gtab td{padding:4px 6px;border-bottom:1px solid var(--line)}
+table.gtab tr.me td{font-weight:800;color:var(--brand)}
+.scen{white-space:pre-wrap}
+@media (max-width:560px){ .scores{grid-template-columns:repeat(2,1fr)} .grade{font-size:1.5rem} }
+.sig{display:block;margin-top:10px;font-size:.68rem;opacity:.45;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Kérdésbank – Szociálpszichológia próbavizsgák.
+// Feleletválasztós: az ELSŐ válasz a helyes (o[0]); a felület keveri a sorrendet. Igaz–hamis: v = true/false.
+// Kifejtős: 5 szempont, szempontonként 1 pont (a tanári leírás alapján: 35 kvízkérdés + 3 kifejtős = 50 pont).
+// t = tétel száma (1–15), e = magyarázat a javításhoz.
+const TOPICS = {
+  1: "Bevezetés, történet", 2: "A szociálpszichológia fogalma", 3: "Módszertan", 4: "Etika",
+  5: "Konformitás, társas befolyás", 6: "Attitűd fogalma, funkciói", 7: "Meggyőzés", 8: "Attitűd és viselkedés",
+  9: "Önigazolás, disszonancia", 10: "Attitűdmérés", 11: "Személyészlelés, attribúció", 12: "Előítélet",
+  13: "Vonzalom, kapcsolatok", 14: "Együttműködés, konfliktus", 15: "Segítés, agresszió"
+};
+
+const EXAMS = [
+// =====================================================================  1. PRÓBAVIZSGA
+{ id: 1, title: "1. próbavizsga", mc: [
+ { t:1, q:"Kinek a vizsgálatát tekintik az első szociálpszichológiai kísérletnek (1898)?",
+   o:["Triplett – kerékpárosok teljesítménye társsal és egyedül","Wundt – a néplélektan kísérletei","Le Bon – a tömeg viselkedésének megfigyelése","Lewin – vezetési stílusok gyerekcsoportokban"],
+   e:"Triplett (1898): a kerékpárosok társsal/versenytárssal gyorsabbak voltak, mint egyedül – a társas serkentés felfedezése. (1. és 14. tétel)" },
+ { t:1, q:"1908-ban két szociálpszichológiai tankönyv jelent meg. Melyik párosítás helyes?",
+   o:["McDougall – az egyénből (ösztönök) indul ki; Ross – a társadalomból (utánzás, szuggesztió)","McDougall – a társadalomból indul ki; Ross – az egyénből","F. H. Allport – az egyénből; Lewin – a csoportból","Le Bon – a tömegből; Tarde – az egyénből"],
+   e:"1908: McDougall (egyén, ösztönök) és E. A. Ross (társadalom, utánzás). F. H. Allport tankönyve 1924-es. (1. tétel)" },
+ { t:2, q:"Kinek a meghatározása: a szociálpszichológia azt vizsgálja, hogyan hat az egyénre „mások tényleges, elképzelt vagy vélelmezett jelenléte”?",
+   o:["G. W. Allport","Elliot Aronson","Leon Festinger","Émile Durkheim"],
+   e:"G. W. Allport klasszikus definíciója. Aronson a társas befolyásolás tudományaként határozza meg. (2. tétel)" },
+ { t:2, q:"Mit mond ki Aronson első törvénye?",
+   o:["Nem feltétlenül őrült az, aki őrült dolgokat művel.","Az ember racionális, nem racionalizáló lény.","A személyiség mindig erősebb a helyzetnél.","A többség mindig befolyásolja a kisebbséget."],
+   e:"A szélsőséges tettek mögött gyakran a helyzet nyomása áll, nem beteg személyiség. (Aronson másik híres mondata: az ember racionalizáló, nem racionális lény.) (2. tétel)" },
+ { t:3, q:"Mi a független változó egy kísérletben?",
+   o:["Amit a kutató szándékosan manipulál (a feltételezett ok)","Amit a kutató a kísérlet végén mér (a hatás)","A kísérleti személyek véletlen kiválasztása","Egy zavaró harmadik változó"],
+   e:"Független változó = manipulált ok; függő változó = mért eredmény. (3. tétel)" },
+ { t:3, q:"Mi a véletlenszerű besorolás (randomizálás) fő célja?",
+   o:["Kiegyenlíti a csoportok közti egyéni különbségeket, így az eltérés a manipulációnak tulajdonítható","Biztosítja, hogy a minta reprezentatív legyen az egész társadalomra","Kiváltja az utóbeszélgetést","Növeli a hétköznapi valószerűséget"],
+   e:"A véletlenszerű besorolás a belső validitást (okság) szolgálja; a reprezentativitást a véletlen mintavétel biztosítja. (3. tétel)" },
+ { t:4, q:"Melyik NEM szerepel az órán tanult etikai szabályok között?",
+   o:["A résztvevőt minden esetben fizetni kell a részvételért","Kerülni kell a fájdalmat","Biztosítani kell a kiszállás lehetőségét","Utóbeszélgetést kell tartani"],
+   e:"Az órai öt szabály: fájdalom kerülése; van-e alternatíva a megtévesztésre; kiszállás lehetősége; utóbeszélgetés; a kísérlet legyen értelmes és fontos. (4. tétel)" },
+ { t:5, q:"Mi a csoportpolarizáció?",
+   o:["A csoportvita a tagok kiinduló, többségi álláspontját szélsőségesebbé teszi","A csoport két egyenlő táborra szakad","A csoport mindig a legóvatosabb döntést hozza","A csoporttagok kevesebb erőfeszítést tesznek, mint egyedül"],
+   e:"Smith–Mackie: a vita a többségi álláspont felé tolja és felerősíti a csoport véleményét. A negyedik válasz a társas lazsálás. (5. tétel)" },
+ { t:5, q:"Mi volt Moscovici kék–zöld kísérletének fő tanulsága?",
+   o:["A kisebbség is befolyásolhatja a többséget, ha következetes","A kisebbség csak akkor hat, ha létszáma eléri a többségét","A többségi nyomás egyértelmű feladatban a legerősebb","A befolyás csak nyilvános válaszadásnál jelentkezik"],
+   e:"A 2 beavatott következetesen (36/36) zöldnek mondta a kék diát – a kisebbség hatásának kulcsa a következetesség, nem a létszám. (5. tétel)" },
+ { t:5, q:"Milgram vizsgálataiban melyik helyzet CSÖKKENTETTE az engedelmességet?",
+   o:["Ha a kísérletvezető csak telefonon adta az utasításokat","Ha a kísérlet a Yale Egyetemen zajlott","Ha a kísérletvezető végig a szobában volt","Ha a „tanuló” egy másik szobában volt"],
+   e:"Telefonos utasításnál az engedelmesség 25% alá esett; a kísérletvezető jelenléte és a tekintélyes intézmény (Yale 65% vs. Bridgeport 48%) növelte. (5. tétel)" },
+ { t:6, q:"Melyik NEM jellemzője az attitűdnek az órai meghatározás szerint?",
+   o:["Közvetlenül mérhető","Van tárgya","Van iránya (pozitív, negatív, semleges)","Van intenzitása"],
+   e:"Az attitűdnek tárgya, iránya és intenzitása van, de közvetlenül nem mérhető – csak megnyilvánulásaiból következtetünk rá. (6. és 10. tétel)" },
+ { t:6, q:"Melyik attitűdfunkcióra jellemző a saját elfogadhatatlan érzések másra vetítése (projekció)?",
+   o:["Énvédő","Haszonelvű","Értékkifejező","Ismeretszervező"],
+   e:"Az énvédő funkció a szorongással járó belső konfliktusok elleni védekezés – az előítélet egyik forrása. (6. tétel)" },
+ { t:7, q:"Mikor hatásosabb a kétoldalú (az ellenérveket is bemutató) érvelés?",
+   o:["Ha a hallgatóság tájékozott, intelligens vagy kezdetben ellenkező álláspontú","Ha a hallgatóság már egyetért a közlővel","Ha a hallgatóság kevéssé tájékozott","Soha, az egyoldalú érvelés mindig hatásosabb"],
+   e:"Kétoldalú: intelligens, tájékozott, ellenkező álláspontú közönségnél. Egyoldalú: ha a hallgató egyetért vagy kevésbé tájékozott. (7. tétel)" },
+ { t:7, q:"Mit jelent az alvóhatás?",
+   o:["Idővel a hiteltelen forrásból származó üzenet hatása nő, a hiteles forráshoz képesti különbség eltűnik","Egy éjszakai alvás után a meggyőzés hatása mindig erősebb","Idővel a hiteles forrás hatása tovább nő","Az előzetes figyelmeztetés idővel hatástalanná teszi a meggyőzést"],
+   e:"Hovland: a forrás (heurisztikus) hatása gyorsabban halványul, mint az érveké, ezért a különbség eltűnik, akár meg is fordul. (7. tétel)" },
+ { t:7, q:"A meggyőzés perifériás útján az ítélet mire épül?",
+   o:["Egyszerű jelekre: a forrás szakértelmére, vonzerejére, az üzenet hosszára, mások egyetértésére","Az érvek tartalmának gondos mérlegelésére","Az üzenet ellenérveinek kidolgozására","Kizárólag a saját tapasztalatra"],
+   e:"Perifériás út = heurisztikák (szakértői, vonzerő-, üzenethosszúság-, konszenzusheurisztika); a hatás átmeneti. (7. tétel)" },
+ { t:8, q:"Mi volt LaPiere (1934) vizsgálatának fő eredménye?",
+   o:["Személyesen szinte mindenhol kiszolgálták a kínai párt, levélben viszont a tulajdonosok kb. 90%-a elutasító választ adott","Az elutasító attitűd pontosan előre jelezte a viselkedést","A kínai párt a legtöbb helyen nem szolgálták ki","A tulajdonosok levélben elfogadóbbak voltak, mint személyesen"],
+   e:"A kimondott attitűd és a tényleges viselkedés nem feltétlenül egyezik (Aronsonnál 128 hely, 1 elutasítás). (8. tétel)" },
+ { t:8, q:"Az indokolt cselekvés elmélete (Fishbein és Ajzen) szerint mi a viselkedés legközvetlenebb előrejelzője?",
+   o:["A szándék","Az attitűdtárgy iránti általános attitűd","A személyiségvonások","Az önmegfigyelés szintje"],
+   e:"Attitűd a viselkedés iránt + szubjektív norma → szándék → viselkedés. Ajzen később hozzátette az észlelt viselkedéses kontrollt. (8. tétel)" },
+ { t:9, q:"Festinger és Carlsmith (1959) kísérletében melyik csoport értékelte utólag érdekesebbnek az unalmas feladatot?",
+   o:["Akik 1 dollárt kaptak azért, hogy érdekesnek mondják","Akik 20 dollárt kaptak","A kontrollcsoport","Nem volt különbség a csoportok között"],
+   e:"Elégtelen igazolás: az 1 dollár nem elég külső ok a hazugságra, ezért a belső attitűdöt igazították hozzá. (9. tétel)" },
+ { t:9, q:"Mit tettek a világvége-szekta hívei, miután a megjósolt világvége (1954. december 21.) elmaradt?",
+   o:["Hitük megerősödött, és ádáz térítésbe kezdtek","Azonnal elhagyták a csoportot","Beismerték tévedésüket","Feljelentették a vezetőt"],
+   e:"A nagy elköteleződés miatt a kudarc erős disszonanciát okozott; racionalizáltak („a hitünk mentette meg a Földet”), és a társas megerősítést keresték. (9. tétel)" },
+ { t:10, q:"Mi a „hamis vezeték” módszer lényege?",
+   o:["A személy azt hiszi, hogy egy gép méri a reakcióit és leleplezi a hazugságot, ezért őszintébben válaszol","A gép valóban méri a hazugságot","A kérdező szándékosan félrevezető kérdéseket tesz fel","Felbélyegzett leveleket szórnak szét"],
+   e:"Fiziológiai jellegű módszer érzékeny témákra (pl. előítélet). Az elszórt levelek az elveszett levél módszer. (10. tétel)" },
+ { t:10, q:"Melyik változó van arányskálán?",
+   o:["Jövedelem","Testhőmérséklet (°C)","Iskolai végzettség","Vallás"],
+   e:"Arányskála: van abszolút nullpont (kor, jövedelem). Hőmérséklet, IQ: intervallum; végzettség: ordinális; vallás: nominális. (10. tétel)" },
+ { t:11, q:"Péter nevet egy komikuson. Mindenki más is nevet (magas konszenzus), Péter mindig nevet ezen a komikuson (magas konzisztencia), más komikusokon viszont nem (magas megkülönböztethetőség). Kelley szerint milyen okot tulajdonítunk?",
+   o:["Külső okot: a komikus vicces","Belső okot: Péter nevetős","Nem lehet következtetni","Péter megfelelni akar a többieknek"],
+   e:"Magas–magas–magas → külső (szituációs) ok. Alacsony konszenzus, magas konzisztencia, alacsony megkülönböztethetőség → belső ok. (11. tétel)" },
+ { t:11, q:"Mi az alapvető attribúciós hiba?",
+   o:["Mások viselkedésénél túlbecsüljük a belső (személyes) okokat, és alábecsüljük a helyzet hatását","Saját sikerünket külső okokkal magyarázzuk","Mindig a helyzetet hibáztatjuk mások tetteiért","Az idegen csoport tagjait egyformának látjuk"],
+   e:"Ross (1977); kísérleti példa: Jones és Harris Castro-esszéje. (11. tétel)" },
+ { t:12, q:"Fiske sztereotípiatartalom-modellje szerint milyen érzelmet kelt az a csoport, amelyet melegnek (jóindulatúnak), de nem kompetensnek látunk?",
+   o:["Szánalmat","Irigységet","Megvetést","Csodálatot"],
+   e:"Meleg + kompetens: csodálat; meleg + nem kompetens: szánalom; hideg + kompetens: irigység; hideg + nem kompetens: megvetés. (12. tétel)" },
+ { t:12, q:"Melyik állítás igaz a kategorizáció hatására?",
+   o:["A saját csoportot változatosnak, az idegen csoportot egyformának (homogénnek) látjuk","A saját csoportot látjuk homogénebbnek","A puszta (minimális) csoportba sorolás még nem vezet saját csoport iránti favorizációhoz","A kategorizáció csökkenti a csoportok közti különbségek észlelését"],
+   e:"Kategorizáció: a csoporton belüli hasonlóságot és a csoportok közti különbséget felnagyítjuk; már a minimális csoport is favorizációt vált ki (Tajfel). (12. tétel)" },
+ { t:13, q:"Mit mutatott ki a leégési effektus vizsgálata (Aronson és mtsai, 1966)?",
+   o:["A nagyon kompetens ember vonzóbb lett, ha egy kisebb ügyetlenséget követett el (kávét öntött magára)","Az átlagos képességű ember vonzóbb lett, ha hibázott","A hibázó ember minden esetben veszít a vonzerejéből","A kompetens embereket általában kevésbé kedveljük"],
+   e:"A hiba „emberibbé” teszi a kiváló embert; az átlagos ember viszont veszít a vonzerejéből. (13. tétel)" },
+ { t:14, q:"Zajonc magyarázata szerint mi történik mások puszta jelenlétében?",
+   o:["Nő az arousal, ami erősíti a domináns választ: könnyű feladatban javul, nehézben romlik a teljesítmény","A teljesítmény minden feladatban romlik","A teljesítmény minden feladatban javul","Csak versenyhelyzetben van hatása"],
+   e:"Társas serkentés (Triplett, Zajonc): a begyakorolt válasz erősödik. (14. tétel)" },
+ { t:15, q:"Melyik jelenség klasszikus példája a Kitty Genovese-eset (New York, 1964)?",
+   o:["Bámészkodóhatás (a felelősség megoszlása)","Csoportpolarizáció","Társas lazsálás","Katarzis"],
+   e:"Legalább 38 szemtanú, mégsem segített időben senki: minél többen látják, annál kisebb esély, hogy bárki segít. (15. tétel)" },
+],
+ tf: [
+ { t:9, s:"Brehm vizsgálatában a nehéz döntés után a résztvevők a választott terméket leértékelték, az elutasítottat pedig felértékelték.", v:false,
+   e:"Fordítva: a választottat felértékelték, az elutasítottat leértékelték – döntés utáni disszonancia. (9. tétel)" },
+ { t:3, s:"Okságot kísérlettel lehet bizonyítani, korrelációs vizsgálattal nem.", v:true,
+   e:"A korreláció csak együttjárást mutat (lehet harmadik változó vagy fordított irány); okságot a manipuláció + véletlenszerű besorolás ad. (3. tétel)" },
+ { t:12, s:"Allport kontaktushipotézise szerint a csoportok közti bármilyen kapcsolat csökkenti az előítéletet.", v:false,
+   e:"Csak meghatározott feltételek mellett: egyenlő státusz, közös cél, ismétlődő kapcsolat, sok és tipikus csoporttag. (12. tétel)" },
+ { t:13, s:"Aronson szerint azokat kedveljük, akiknek a viselkedése jutalmazó számunkra.", v:true,
+   e:"A vonzalom jutalom-elve: hasonlóság, közelség, dicséret, szívesség, kölcsönös kedvelés. (13. tétel)" },
+ { t:15, s:"A kísérletek (pl. Bushman, 2002) igazolták a katarziselméletet: az agresszió „levezetése” csökkenti a későbbi agressziót.", v:false,
+   e:"Épp ellenkezőleg: a bosszantóra gondolva bokszzsákot ütők lettek a legagresszívebbek. (15. tétel)" },
+ { t:10, s:"A szemantikus differenciál ellentétes melléknévpárok között helyezteti el az attitűdtárgyat.", v:true,
+   e:"Pl. hasznos – haszontalan, 7 fokon (Osgood). (10. tétel)" },
+ { t:14, s:"A társas lazsálás csökken, ha az egyéni teljesítmény azonosíthatóvá válik.", v:true,
+   e:"A lazsálás akkor jelentkezik, ha az egyéni hozzájárulás nem látszik; csökkenti az azonosíthatóság, a fontos feladat és a kohézió. (14. tétel)" },
+],
+essays: [
+ { t:5, kind:"Konformitás", q:"Mi a konformitás? Mutassa be Asch kísérletét (helyzet és eredmény), és nevezzen meg legalább két tényezőt, amely befolyásolja a konformitás mértékét!",
+   hint:"Kb. 6–10 mondat.",
+   pts:[
+    "Definíció: a vélemény vagy viselkedés megváltozása valódi vagy vélt csoportnyomás hatására.",
+    "Asch helyzete: egyértelmű vonalbecslés; 6–8 beavatott 18 próbából 12-ben egyöntetűen rossz választ ad, a valódi személy az utolsók között válaszol.",
+    "Eredmény: kb. 75% legalább egyszer csatlakozott a téves többséghez, 25% soha; a válaszok kb. 35%-a volt konform.",
+    "Magyarázat: normatív befolyás – a csoport elfogadásáért alkalmazkodunk (szemben az információs befolyással).",
+    "Legalább két tényező helyes iránnyal: egyhangúság (egy szövetséges is csökkenti), létszám (3 fő fölött alig nő), titkos válasz, elköteleződés, alacsony önértékelés (növeli)."
+   ]},
+ { t:12, kind:"Sztereotípia, előítélet, diszkrimináció", q:"Hozzon egy-egy saját példát sztereotípiára, előítéletre és diszkriminációra, és magyarázza meg, mi a különbség a három fogalom között!",
+   hint:"Kb. 6–10 mondat.",
+   pts:[
+    "Sztereotípia: kognitív összetevő – egy csoportra vonatkozó általánosító hiedelem; helyes saját példa.",
+    "Előítélet: affektív összetevő – többnyire negatív érzelem/attitűd valaki iránt pusztán a csoporttagsága miatt; helyes saját példa.",
+    "Diszkrimináció: viselkedéses összetevő – hátrányos megkülönböztetés tettekben; helyes saját példa.",
+    "A kapcsolatuk: az attitűd három összetevője, de nem járnak szükségszerűen együtt (pl. LaPiere, rejtett/modern formák).",
+    "Kapcsolódó magyarázat vagy fogalom: kategorizáció, a külső csoport homogenitása, Allport fokozatai, önbeteljesítő jóslat."
+   ]},
+ { t:3, kind:"Kísérleti helyzet elemzése", q:"Egy kutató teológushallgatókat véletlenszerűen két csoportba oszt. Az egyik csoportnak azt mondja, nagyon sietniük kell egy másik épületbe, ahol beszédet tartanak; a másiknak azt, hogy bőven van idejük. Útközben egy kapualjban egy segítségre szorulónak látszó ember (beépített személy) ül görnyedten. A kutatók feljegyzik, ki áll meg segíteni. Elemezze a kísérleti helyzetet!",
+   hint:"Térjen ki: hipotézis, változók, besorolás, várható eredmény, etika.",
+   pts:[
+    "Hipotézis: a sietség (időnyomás) csökkenti a segítségnyújtás valószínűségét.",
+    "Független változó: a sietség mértéke (manipulált); függő változó: megáll-e és segít-e a személy (mért).",
+    "Véletlenszerű besorolás → a két csoport csak a sietségben különbözik, ezért okságra lehet következtetni; terepjellegű helyzet beépített személlyel.",
+    "Várható eredmény és elméleti kapcsolódás: a sietők ritkábban segítenek (az eredeti kísérletben is így lett, Darley és Batson); a segítés lépései közül az észrevétel/értelmezés sérül, nő a segítés költsége.",
+    "Etikai kérdések: megtévesztés, nincs előzetes tájékozott beleegyezés, kellemetlen önismeret → utóbeszélgetés szükséges."
+   ]},
+]},
+
+// =====================================================================  2. PRÓBAVIZSGA
+{ id: 2, title: "2. próbavizsga", mc: [
+ { t:1, q:"Ki tekinthető a csoportdinamika és a mezőelmélet megalapozójának?",
+   o:["Kurt Lewin","Gordon W. Allport","Leon Festinger","Muzafer Sherif"],
+   e:"Lewin: V = f(Sz, K), csoportdinamika, akciókutatás, vezetési stílusok. (1. tétel)" },
+ { t:1, q:"Melyik mű vagy gondolat fűződik Gustave Le Bonhoz?",
+   o:["A tömegek lélektana (1895): a tömegben az egyén irracionális, befolyásolható","Az utánzás törvényei","Az első szociálpszichológiai kísérlet","A kognitív disszonancia elmélete"],
+   e:"Le Bon = tömeglélektan; Tarde = utánzás; Triplett = első kísérlet; Festinger = disszonancia. (1. tétel)" },
+ { t:2, q:"Melyik NEM tartozik Smith és Mackie három motivációs elve közé?",
+   o:["Konzervativizmus","Kézben tartás (kontroll)","Kapcsolatkeresés","Önmagunk és övéink értékelése"],
+   e:"A konzervativizmus feldolgozási elv (a hozzáférhetőség, valamint a felületesség vagy alaposság mellett). (2. tétel)" },
+ { t:3, q:"Egy kutató azt találja, hogy amely napokon több fagylaltot esznek, akkor több a fulladásos baleset is. Mi a helyes következtetés?",
+   o:["Ez korrelációs adat, okságot nem bizonyít; állhat mögötte harmadik változó (pl. kánikula)","A fagylaltevés okozza a baleseteket","A balesetek miatt esznek többet","Az összefüggés biztosan véletlen"],
+   e:"Korreláció ≠ okság; okságot csak kísérlet bizonyít. (3. tétel)" },
+ { t:3, q:"Mit jelent a belső validitás?",
+   o:["Azt, hogy valóban a független változó okozta a függő változó változását","Az eredmények általánosíthatóságát más helyzetekre","Azt, hogy a mérőeszköz azt méri, amit mérni akarunk","Azt, hogy ismételt mérés azonos eredményt ad"],
+   e:"Belső validitás = okság; külső = általánosíthatóság; szerkezeti = azt mérjük-e, amit akarunk; reliabilitás = megbízhatóság. (3. tétel)" },
+ { t:4, q:"Mi az utóbeszélgetés (debriefing) célja?",
+   o:["A kísérlet után a valódi cél és a megtévesztés feltárása, a kellemetlen hatások oldása","A résztvevő beleegyezésének megszerzése a kísérlet előtt","Az alkalmatlan résztvevők kiszűrése","A kísérletvezető tájékoztatása az eredményekről"],
+   e:"Utóbeszélgetés: a kísérlet után; a tájékozott beleegyezés előtte történik. A résztvevő „jobb állapotban távozzon, mint ahogy jött”. (4. tétel)" },
+ { t:5, q:"Melyik NEM szerepel French és Raven hatalomforrásai között?",
+   o:["Népszerűségi hatalom","Szakértői hatalom","Jutalmazó hatalom","Legitim hatalom"],
+   e:"Az öt hatalomforrás: szakértői, jutalmazó, kényszerítő, legitim és referens (azonosuláson alapuló). (5. és 14. tétel)" },
+ { t:5, q:"Schachter (1951) vitacsoport-kísérletében hogyan bántak a mindvégig eltérő véleményt képviselő taggal?",
+   o:["Először győzködték, végül kizárták, elutasították","Ő lett a legnépszerűbb tag","A csoport hamar átvette a véleményét","Kezdettől fogva figyelmen kívül hagyták"],
+   e:"A deviánssal először sokat kommunikálnak, majd kizárják; a legrokonszenvesebb az, aki megváltoztatta a véleményét. (5. tétel)" },
+ { t:5, q:"Asch-típusú helyzetben mi csökkenti leginkább a konformitást?",
+   o:["Egyetlen szövetséges, aki megtöri a többség egyhangúságát","A csoport létszámának 3-ról 15 főre növelése","Ha a feladat nehezebb, kétértelműbb","Ha a válaszadó önértékelése alacsony"],
+   e:"Az egyhangúság megtörése a legerősebb tényező; a létszám 3 fő fölött alig számít; alacsony önértékelés és nehéz feladat növeli a konformitást. (5. tétel)" },
+ { t:5, q:"Aronson szerint melyik a legtartósabb reakció a társas befolyásra?",
+   o:["Internalizáció","Behódolás","Azonosulás","Reaktancia"],
+   e:"A behódolás csak a jutalom/büntetés idejéig tart; az internalizáció meggyőződésen alapul, ezért a legtartósabb. (5. tétel)" },
+ { t:6, q:"Melyik állítás igaz az attitűdre?",
+   o:["Értékelő viszonyulás egy tárgyhoz; közvetlenül nem mérhető","Közvetlenül megfigyelhető viselkedés","Mindig tudatos és kimondható","Nincs iránya, csak intenzitása"],
+   e:"Az attitűdnek tárgya, iránya és intenzitása van; csak megnyilvánulásaiból következtetünk rá (implicit attitűd is létezik). (6. tétel)" },
+ { t:6, q:"Mit állít a puszta expozíció hatása (Zajonc)?",
+   o:["A gyakoribb találkozás általában pozitívabbá teszi az attitűdöt","A gyakori találkozás unalmat és negatív attitűdöt okoz","Csak negatív ingereknél működik","Csak tudatos, figyelmes észlelésnél működik"],
+   e:"Az ismerősség növeli a kedvelést – az attitűdváltozás egyik külső forrása. (6. és 13. tétel)" },
+ { t:7, q:"Melyik NEM a perifériás út heurisztikája az órai felsorolás szerint?",
+   o:["Az érvek gondos mérlegelése","Szakértői heurisztika","Üzenethosszúság-heurisztika","Konszenzusheurisztika"],
+   e:"Az érvek mérlegelése a centrális út. Perifériás: szakértői, vonzerő-, üzenethosszúság-, konszenzusheurisztika. (7. tétel)" },
+ { t:7, q:"Mi a védőoltás- (beoltás-) effektus (McGuire)?",
+   o:["Gyenge ellenérvekkel való előzetes szembesítés ellenállóbbá tesz egy későbbi, erősebb meggyőzéssel szemben","A félelemkeltés immunissá tesz a meggyőzésre","A hiteles forrás megvéd a meggyőzéstől","A figyelemelterelés növeli az ellenállást"],
+   e:"Mint az oltás: gyengített „kórokozó” → ellenálló képesség. (7. tétel)" },
+ { t:8, q:"Mi az „ajtóba tett láb” technika?",
+   o:["Egy kis kérés teljesítése után nagyobb eséllyel teljesítünk egy nagyobbat","Egy nagy kérés elutasítása után teljesítjük a kisebbet","A vállalás után a feltételek rosszabbodnak, de kitartunk","A külső jutalom csökkenti a belső motivációt"],
+   e:"Freedman és Fraser (1966), magyarázat: önészlelés. A második válasz az „ajtó az arcba”, a harmadik az „alacsony labda”, a negyedik a túligazolás. (8. tétel)" },
+ { t:8, q:"A magas önmegfigyelésű (önmonitorozású) emberek viselkedését elsősorban mi alakítja?",
+   o:["A helyzet elvárásai","A saját belső attitűdjeik","A stabil személyiségvonásaik","A korábbi szándékaik"],
+   e:"Magas önmegfigyelés: alkalmazkodik a helyzethez; alacsony: a saját attitűdjét követi (Snyder). (8. tétel)" },
+ { t:9, q:"Aronson és Carlsmith (1963) tiltottjáték-kísérletében mikor értékelték le tartósan a gyerekek a tiltott játékot?",
+   o:["Enyhe fenyegetés esetén","Súlyos fenyegetés esetén","Ha jutalmat kaptak, amiért nem játszanak vele","Mindkét fenyegetésnél egyformán"],
+   e:"Enyhe fenyegetés = elégtelen külső igazolás → belső igazolás: „nem is olyan jó játék”. (9. tétel)" },
+ { t:9, q:"Mit tapasztalt Brehm a háztartási gépek közötti nehéz döntés után?",
+   o:["A résztvevők felértékelték a választott és leértékelték az elutasított terméket","Mindkét terméket felértékelték","Megbánták a döntést, és cserét kértek","Nem változott a termékek megítélése"],
+   e:"Döntés utáni disszonancia: „savanyú a szőlő / édes a citrom”. (9. tétel)" },
+ { t:9, q:"Mi lett Aronson és Mills (1959) beavatásos kísérletének eredménye?",
+   o:["A súlyos (kínos) beavatáson átesettek ítélték a legvonzóbbnak a csoportot","A beavatás nélküliek ítélték a legvonzóbbnak","A három csoport között nem volt különbség","Az enyhe beavatásúak ítélték a legvonzóbbnak"],
+   e:"Az erőfeszítés igazolása: amiért sokat „fizettünk”, azt értékesebbnek látjuk. (3. és 9. tétel)" },
+ { t:10, q:"Hogyan kérdezünk a Bogardus-féle társadalmitávolság-skálával?",
+   o:["Belülről (családtag) indulunk, és az első „igen”-nél abbahagyjuk","Kívülről (turista) indulunk, és az első „nem”-nél abbahagyjuk","Minden szintet külön kérdezünk, és átlagot számolunk","A válaszadó minden szintet 1–7-ig pontoz"],
+   e:"Szintek: családtag – barát – szomszéd – azonos település – azonos ország – turista; igen/nem válasz. (10. tétel)" },
+ { t:10, q:"Mi az elveszett levél módszer fő korlátja?",
+   o:["Csak csoportszintű eredményt ad","Erős megfelelési kényszert kelt","Drága fiziológiai eszközöket igényel","Csak laboratóriumban alkalmazható"],
+   e:"Előnye, hogy nincs megfelelési kényszer (a válaszadó nem tudja, hogy vizsgálják); hátránya, hogy egyénekről nem mond semmit. (10. tétel)" },
+ { t:11, q:"Mit mutatott ki a túligazolás vizsgálata (Lepper, Greene és Nisbett)?",
+   o:["A külső jutalom csökkentheti egy eredetileg élvezetes tevékenység belső motivációját","A jutalom minden esetben növeli a motivációt","A büntetés növeli a belső motivációt","A dicséret csökkenti az önértékelést"],
+   e:"A jutalmat kapott gyerekek később kevésbé szívesen rajzoltak: „a jutalomért csináltam”. (11. tétel)" },
+ { t:11, q:"Schachter és Singer (1962) szerint miből áll az érzelem?",
+   o:["Fiziológiai izgalomból és az azt értelmező kognitív címkéből","Kizárólag fiziológiai változásból","Kizárólag kognitív értékelésből","Tanult tehetetlenségből"],
+   e:"Kétfaktoros elmélet; adrenalin-injekció + eufórikus vagy ingerült társ. (11. tétel)" },
+ { t:12, q:"Mit állít a társas identitás elmélete (Tajfel és Turner, 1979)?",
+   o:["Az önértékelés részben a csoporttagságon alapul, ezért a saját csoport pozitív megkülönböztetésére törekszünk","A csoportközi konfliktus oka kizárólag a szűkös erőforrásokért folyó versengés","A self a helyzettől független, állandó","Egyensúlyt keresünk a csoporthoz tartozás és az egyediség igénye között"],
+   e:"A negyedik válasz Brewer optimális megkülönböztetettség-elmélete; a második a reális konfliktuselmélet (Sherif). (12. tétel)" },
+ { t:12, q:"Allport kontaktushipotézise szerint mikor csökkenti a kapcsolat az előítéletet?",
+   o:["Ha a felek egyenlő státusszal, közös célért, ismétlődően és tipikus csoporttagokkal érintkeznek","Ha a kapcsolat egyszeri, de intenzív","Ha az idegen csoport tagja atipikus, kivételes","Ha a felek versengenek egymással"],
+   e:"Atipikus tag esetén „altípus” alakul ki, és a sztereotípia érintetlen marad. (12. tétel)" },
+ { t:13, q:"Aronson és Linder (1965) kísérletében kit kedveltek a legjobban a résztvevők?",
+   o:["Akinek a róluk alkotott véleménye negatívról pozitívra változott","Aki végig pozitívan értékelte őket","Aki végig negatívan értékelte őket","Akinek a véleménye pozitívról negatívra változott"],
+   e:"Fokozás és visszavonás elve: a nyereség többet ér az állandó dicséretnél; a legkevésbé a pozitívról negatívra váltót kedvelték. (13. tétel)" },
+ { t:14, q:"Sherif Rablók barlangja kísérletében mi csökkentette a két csoport közti ellenségességet?",
+   o:["A fölérendelt célok: közös problémák, amelyeket csak együtt lehetett megoldani","A közös étkezések és filmnézések","A sportversenyek és díjak","A csoportvezetők tárgyalása"],
+   e:"A versengés szította az ellenségességet, a puszta kapcsolat nem segített, a fölérendelt célok (vízvezeték, teherautó) igen. (14. tétel)" },
+ { t:15, q:"Mit mutatott Bushman (2002) kísérlete a katarzisról?",
+   o:["Akik a bosszantójukra gondolva bokszzsákot ütöttek, utána agresszívabbak lettek","A bokszzsák ütése „levezette” a dühöt","A semmittevő csoport lett a legagresszívebb","A sport minden esetben csökkenti az agressziót"],
+   e:"A katarziselmélet cáfolata: a levezetés nem csökkenti, hanem fokozza az agressziót; a semmittevők voltak a legkevésbé agresszívek. (15. tétel)" },
+],
+ tf: [
+ { t:5, s:"Asch vonalbecslési kísérletében a feladat nehéz és kétértelmű volt.", v:false,
+   e:"A feladat egyértelmű volt – ezért a konformitás itt normatív (elfogadásért) és nem információs. Sherif és Moscovici helyzete volt kétértelmű. (5. tétel)" },
+ { t:2, s:"A szociálpszichológia elsősorban a kóros (patológiás) viselkedést vizsgálja.", v:false,
+   e:"A mindennapi, „normál” viselkedést; a patológia a klinikai pszichológia tárgya. (2. tétel)" },
+ { t:4, s:"A tájékozott beleegyezést a kísérlet után, az utóbeszélgetés során kérik a résztvevőtől.", v:false,
+   e:"A tájékozott beleegyezés a kísérlet ELŐTT történik; az utóbeszélgetés (debriefing) a kísérlet után. (4. tétel)" },
+ { t:7, s:"Az órai anyag szerint az alacsony önértékelésű emberek könnyebben meggyőzhetők.", v:true,
+   e:"A befogadó jellemzői közül: alacsony önértékelés, jó kedélyállapot → könnyebb meggyőzés. (7. tétel)" },
+ { t:11, s:"Az önkiszolgáló (önértékelő) torzítás szerint sikereinket belső, kudarcainkat külső okokkal magyarázzuk.", v:true,
+   e:"Funkciója az önértékelés védelme: „felkészültem” vs. „nehéz volt a teszt”. (11. tétel)" },
+ { t:12, s:"Fiske modelljében az irigység a hidegnek, de kompetensnek látott csoportokkal szemben jelenik meg.", v:true,
+   e:"Hideg + kompetens: irigység; meleg + nem kompetens: szánalom; meleg + kompetens: csodálat; hideg + nem kompetens: megvetés. (12. tétel)" },
+ { t:13, s:"Aronson szerint a vonzalomhoz az a kedvező, ha a szükségletek hasonlók, az értékek pedig kiegészítik egymást.", v:false,
+   e:"Fordítva: az értékek legyenek hasonlók, a szükségletek kiegészítők. (13. tétel)" },
+],
+essays: [
+ { t:5, kind:"Konformitás", q:"Mi a különbség az információs és a normatív társas befolyás között? Szemléltesse egy-egy kísérlettel, és térjen ki arra is, hogyan hathat a kisebbség a többségre!",
+   hint:"Kb. 6–10 mondat.",
+   pts:[
+    "Információs befolyás: a csoportot tudásforrásnak tekintjük, főleg bizonytalan, kétértelmű helyzetben.",
+    "Normatív befolyás: azért alkalmazkodunk, hogy elfogadjanak, ne utasítsanak el.",
+    "Sherif autokinetikus kísérlete (információs): a becslések közös normává közeledtek, és a norma egyedül is megmaradt.",
+    "Asch vonalbecslése (normatív, egyértelmű feladat) – és/vagy Deutsch és Gerard: titkos válasz, elköteleződés csökkenti.",
+    "Moscovici: a következetes kisebbség is befolyásol (kék–zöld), hatása gyakran rejtett, utólagos (konverzió)."
+   ]},
+ { t:12, kind:"Sztereotípia, előítélet, diszkrimináció", q:"Egy munkahelyi (pl. felvételi) helyzeten keresztül mutassa be a sztereotípia, az előítélet és a diszkrimináció fogalmát, majd magyarázza el, hogyan erősítheti meg a sztereotípiát az önbeteljesítő jóslat!",
+   hint:"Kb. 6–10 mondat.",
+   pts:[
+    "Sztereotípia (kognitív, általánosító hiedelem) – munkahelyi példával.",
+    "Előítélet (affektív, többnyire negatív érzelem a csoporttagság miatt) – példával.",
+    "Diszkrimináció (viselkedés, pl. a felvételnél hátrányos megkülönböztetés) – példával.",
+    "Önbeteljesítő jóslat: az elvárás megváltoztatja a bánásmódot → a célszemély viselkedése ehhez igazodik (Word, Zanna és Cooper: rövidebb, távolságtartóbb interjú → gyengébb teljesítmény).",
+    "A kör bezárul: az így „igazolt” viselkedés megerősíti a sztereotípiát; további fenntartó mechanizmus (altípus, attribúciós torzítás) vagy csökkentési mód."
+   ]},
+ { t:9, kind:"Kísérleti helyzet elemzése", q:"A résztvevők egy órán át unalmas feladatot végeznek (csavarokat forgatnak). Utána a kísérletvezető megkéri őket, mondják a következő résztvevőnek, hogy a feladat izgalmas volt; ezért egyesek 1, mások 20 dollárt kapnak. Egy harmadik csoportot nem kérnek meg erre. A végén mindenkit megkérdeznek, mennyire tartotta érdekesnek a feladatot. Elemezze a kísérleti helyzetet!",
+   hint:"Térjen ki: melyik kísérlet, változók, eredmény, magyarázat, etika.",
+   pts:[
+    "Azonosítás: Festinger és Carlsmith (1959) – a kognitív disszonancia elméletének tesztje.",
+    "Független változó: a jutalom nagysága (1 vs. 20 dollár), kontrollcsoporttal; függő változó: a feladat utólagos megítélése.",
+    "Eredmény: az 1 dollárt kapók ítélték érdekesebbnek a feladatot.",
+    "Magyarázat: elégtelen külső igazolás → disszonancia → a belső attitűd igazodik a kimondott véleményhez (a 20 dollár elég igazolás volt).",
+    "Módszertani/etikai elem: véletlenszerű besorolás, megtévesztés (fedőtörténet), utóbeszélgetés szükségessége."
+   ]},
+]},
+
+// =====================================================================  3. PRÓBAVIZSGA
+{ id: 3, title: "3. próbavizsga", mc: [
+ { t:1, q:"Melyik időszakot nevezzük a szociálpszichológia „klasszikus kísérletei” korának (Asch, Festinger, Milgram)?",
+   o:["1950–1970","1900–1920","1920–1940","1980–2000"],
+   e:"1950–1970: klasszikus kísérletek; 1970 után kognitív fordulat (társas megismerés, Tajfel, Moscovici). (1. tétel)" },
+ { t:2, q:"Az órai elhatárolás szerint miben különbözik a szociálpszichológia a személyiséglélektantól?",
+   o:["A helyzet erejét vizsgálja a stabil egyéni különbségek helyett","A patológiás viselkedést vizsgálja","A társadalmi struktúrákat vizsgálja","Nem használ tudományos módszert"],
+   e:"Személyiséglélektan: stabil egyéni különbségek; klinikai: patológia; szociológia: társadalmi struktúrák. (2. tétel)" },
+ { t:3, q:"Mit jelent Aronson szerint a „laboratóriumi valószerűség” (kísérleti realizmus)?",
+   o:["A helyzet hatással van a személyre, ezért komolyan veszi","A helyzet hasonlít a mindennapi élethez","A kísérlet laboratóriumban zajlik","A minta reprezentatív"],
+   e:"A hétköznapi valószerűség jelenti a mindennapi élethez való hasonlóságot. A jó kísérlethez főleg laboratóriumi valószerűség kell. (3. tétel)" },
+ { t:4, q:"Miért alkalmaznak gyakran megtévesztést a szociálpszichológiai kísérletekben?",
+   o:["Mert ha a személy tudná a kísérlet valódi célját, nem viselkedne természetesen","Mert az etikai szabályok előírják","Hogy utólag ne kelljen tájékoztatni a résztvevőket","Mert így olcsóbb a kísérlet"],
+   e:"A megtévesztés a laboratóriumi valószerűség ára; csak akkor indokolt, ha nincs alternatíva, és utána utóbeszélgetés jár. (4. tétel)" },
+ { t:5, q:"Mit különített el Deutsch és Gerard (1955) vizsgálata?",
+   o:["Az információs és a normatív befolyást","A behódolást és az azonosulást","A centrális és a perifériás utat","A belső és a külső attribúciót"],
+   e:"Információs: a csoportot tudásforrásnak tekintjük; normatív: elfogadást keresünk. Nyilvános elköteleződéssel a konformitás 24,7%-ról 5,7%-ra esett. (5. tétel)" },
+ { t:5, q:"Mi a normatív befolyás?",
+   o:["Azért alkalmazkodunk, hogy a csoport elfogadjon, és ne utasítson el","Azért alkalmazkodunk, mert a csoportot megbízható információforrásnak tekintjük","A kisebbség hatása a többségre","Engedelmesség a tekintélynek"],
+   e:"Asch helyzete tipikusan normatív (egyértelmű feladat), Sherif helyzete információs (bizonytalan helyzet). (5. tétel)" },
+ { t:5, q:"Mi a csoportgondolkodás (Janis) lényege?",
+   o:["A csoportban az egyetértés fenntartása fontosabbá válik a jó döntésnél","A csoport mindig jobb döntést hoz, mint az egyén","A vita szélsőségesebbé teszi a többségi álláspontot","Csoportban a tagok kevesebb erőfeszítést tesznek"],
+   e:"A harmadik a csoportpolarizáció, a negyedik a társas lazsálás. Példák: Disznó-öböl, Challenger. (5. és 14. tétel)" },
+ { t:5, q:"A Tizenkét dühös ember című filmben egyetlen esküdt szavaz „nem bűnös”-re, és végül meggyőzi a többieket. Melyik jelenséget illusztrálja ez a legjobban?",
+   o:["A következetes kisebbség befolyását","A normatív többségi nyomást","A társas lazsálást","Az alvóhatást"],
+   e:"Moscovici: a kitartó, következetes kisebbség információs befolyással a többséget is megfordíthatja. (5. tétel)" },
+ { t:6, q:"Az órai felosztás szerint melyik az attitűdváltozás „saját viselkedés hatására” bekövetkező módja?",
+   o:["Önészlelés","Klasszikus kondicionálás","Modellkövetés","Puszta expozíció"],
+   e:"Saját viselkedés hatására: disszonanciaredukció, önészlelés. Kívülről: észlelés (puszta expozíció), kondicionálás, modellkövetés, meggyőzés. (6. tétel)" },
+ { t:6, q:"Mit jelent az attitűd értékkifejező funkciója?",
+   o:["Az attitűd kifejezi az egyén központi értékeit, identitását","Jutalmat szerez és büntetést kerül el","Véd a szorongást keltő belső konfliktusok ellen","Rendszerezi és egyszerűsíti az ismereteket"],
+   e:"A második a haszonelvű, a harmadik az énvédő, a negyedik az ismeretszervező funkció. (6. tétel)" },
+ { t:7, q:"Hiteles (szakértő) közlő esetén mekkora véleménykülönbség a leghatásosabb a közlő és a hallgatóság között?",
+   o:["Nagy","Kicsi","Közepes","Semmilyen (teljes egyetértés)"],
+   e:"Hiteles forrásnál a nagy eltérés hat a legjobban; kevésbé hiteles forrásnál a közepes, különben a forrást utasítják el. (7. tétel)" },
+ { t:7, q:"Mikor érvényesül az elsőbbségi (első tényező) hatás két egymással versengő üzenetnél?",
+   o:["Ha a két üzenet közvetlenül követi egymást, a döntés pedig később történik","Ha a két üzenet között idő telik el, és a döntés rögtön a második után jön","Minden esetben","Soha"],
+   e:"A második válasz a frissességi (friss tényező) hatás feltétele; mindkettő hátterében az interferencia áll. (7. tétel)" },
+ { t:8, q:"Mivel egészíti ki Ajzen tervezett viselkedés elmélete az indokolt cselekvés elméletét?",
+   o:["Az észlelt viselkedéses kontrollal","A szubjektív normával","A szándékkal","Az önmegfigyeléssel"],
+   e:"A szubjektív norma és a szándék már az indokolt cselekvés elméletében is benne volt. (8. tétel)" },
+ { t:8, q:"Mit állít Bem önészlelés-elmélete?",
+   o:["Ha belső jelzéseink gyengék, saját viselkedésünkből következtetünk az attitűdünkre","A viselkedés és az attitűd ellentmondása kellemetlen feszültséget okoz","Az attitűd mindig megelőzi és irányítja a viselkedést","Mások viselkedését belső okokkal magyarázzuk"],
+   e:"Az önészlelés feszültség nélküli következtetés; a második válasz a kognitív disszonancia. (8. tétel)" },
+ { t:9, q:"Melyik NEM a kognitív disszonancia csökkentésének módja az órai felsorolás szerint?",
+   o:["A disszonáns elem jelentőségének növelése","Valamelyik tudattartalom megváltoztatása","Új tudattartalom beillesztése","A disszonáns elem jelentőségének csökkentése"],
+   e:"A jelentőség csökkentése a feloldás módja, nem a növelése. (9. tétel)" },
+ { t:9, q:"Aronson és Mettee (1968) kísérletében kik csaltak gyakrabban a kártyajátékban?",
+   o:["Akiknek mesterségesen csökkentették az önértékelését","Akiknek mesterségesen növelték az önértékelését","Akiknek az önértékelését nem befolyásolták","Senki nem csalt"],
+   e:"Magas önértékelésnél a csalás ellentmondana az önképnek (nagyobb disszonancia), ezért kevésbé valószínű. (9. tétel)" },
+ { t:9, q:"Mit mutatott Lord, Ross és Lepper (1979) halálbüntetésről szóló vizsgálata?",
+   o:["Ugyanazt a vegyes érvanyagot olvasva mindkét tábor a saját álláspontját látta igazoltnak, és a nézetek eltávolodtak","A két tábor álláspontja közeledett egymáshoz","A halálbüntetés pártolói meggyőződtek az ellenérvekről","A résztvevők nem tudták eldönteni, melyik érv meggyőzőbb"],
+   e:"Elköteleződés → torzított információfeldolgozás, attitűdpolarizáció. (9. tétel)" },
+ { t:10, q:"Mi jellemzi a Likert-skálát?",
+   o:["Állításokkal való egyetértés mértékét méri; az eredmény a válaszok összege vagy átlaga","Ellentétes melléknévpárok között kell elhelyezni az attitűdtárgyat","A társadalmi távolságot méri","Bírák által előre értékelt állításokat használ"],
+   e:"A második a szemantikus differenciál, a harmadik a Bogardus-skála, a negyedik a Thurstone-skála. (10. tétel)" },
+ { t:10, q:"Melyik mérési szint jellemzője az abszolút nullpont?",
+   o:["Arány","Intervallum","Ordinális","Nominális"],
+   e:"Arányskála: kor, jövedelem. Az intervallumskálán a különbségek egyenlők, de nincs abszolút nullpont (IQ, °C). (10. tétel)" },
+ { t:11, q:"Weiner attribúciós modelljében milyen ok a „képesség”?",
+   o:["Belső és stabil","Belső és változó","Külső és stabil","Külső és változó"],
+   e:"Képesség: belső, stabil; erőfeszítés: belső, változó; a feladat nehézsége: külső, stabil; szerencse: külső, változó. (11. tétel)" },
+ { t:11, q:"Mit mutatott Jones és Harris (1967) Castro-esszés kísérlete?",
+   o:["Az olvasók az írónak tulajdonították a Castro melletti véleményt akkor is, ha az a témát kötelezően kapta","Kötelező témánál senki nem következtetett az író véleményére","Az olvasók túlbecsülték a helyzet hatását","Az önértékelő (önkiszolgáló) torzítást"],
+   e:"Az alapvető attribúciós hiba kísérleti bizonyítéka. (11. tétel)" },
+ { t:12, q:"Mit illusztrál Lerner (1965) vizsgálata, amelyben a véletlenül (pénzfeldobással) jutalmazott személyt szorgalmasabbnak ítélték?",
+   o:["Az igazságos világba vetett hitet","Az illuzórikus korrelációt","A minimális csoport hatását","A külső csoport homogenitását"],
+   e:"„Mindenki azt kapja, amit megérdemel” – ebből fakad az áldozathibáztatás is. (12. tétel)" },
+ { t:12, q:"Az órai felosztás szerint melyik rejtett előítélet-formára jellemző az „Én nem vagyok rasszista, de…” kezdetű mondat?",
+   o:["Averzív rasszizmus","Kétértelmű torzítás","Ambivalens torzítás","Diszkrimináció"],
+   e:"Modern rasszizmus: közvetett, a kulturális különbségek túlhangsúlyozása; kétértelmű torzítás: akkor jelenik meg, ha van rá ürügy; ambivalens: vegyes érzések. (12. tétel)" },
+ { t:13, q:"Mit mutatott ki Jecker és Landy (1969) kísérlete a szívességről?",
+   o:["Akinek mi teszünk szívességet, azt utóbb jobban kedveljük","Akitől szívességet kapunk, azt mindig jobban kedveljük","A hátsó szándékkal tett szívesség növeli a vonzalmat","A szívesség nem befolyásolja a vonzalmat"],
+   e:"Önigazolás: „ha segítettem neki, biztosan kedvelem”. A hátsó szándékú szívesség nem növeli a vonzalmat (Brehm és Cole). (13. tétel)" },
+ { t:13, q:"Sternberg háromszögelmélete szerint mi a beteljesült szerelem?",
+   o:["Intimitás + szenvedély + elkötelezettség","Intimitás + szenvedély","Intimitás + elkötelezettség","Szenvedély + elkötelezettség"],
+   e:"Intimitás + szenvedély: romantikus; intimitás + elkötelezettség: társas (élettársi); szenvedély + elkötelezettség: ábrándos. (13. tétel)" },
+ { t:14, q:"Mi a fogolydilemma kölcsönösen legjobb (közös) kimenetele?",
+   o:["Mindketten hallgatnak (kooperálnak)","Mindketten vallanak","Egyikük vall, a másik hallgat","Nincs ilyen kimenetel"],
+   e:"Egyénileg a vallás tűnik kifizetődőnek, de ha mindketten vallanak, mindketten rosszabbul járnak; a bizalom hiánya versengéshez vezet. (14. tétel)" },
+ { t:14, q:"Mi a társas lazsálás?",
+   o:["Közös, összeadódó feladatban csökken az egyéni erőfeszítés, ha az egyéni teljesítmény nem azonosítható","Mások jelenlétében jobb a teljesítmény könnyű feladatban","A csoport szélsőségesebb döntést hoz, mint az egyének","A vezető nem ad utasítást a csoportnak"],
+   e:"Ringelmann (kötélhúzás), Latané és mtsai (tapsolás). Csökkenti: egyéni azonosíthatóság, fontos feladat, kohézió. (14. tétel)" },
+ { t:15, q:"Mit mutatott Piliavin és mtsai (1969) metrós terepkísérlete?",
+   o:["Egyértelmű vészhelyzetben gyakori volt a segítség, és a jelenlévők száma alig számított","A metrón szinte senki nem segített","A „részegnek” többen segítettek, mint a „betegnek”","A segítők mindig megvárták, hogy valaki más kezdjen el segíteni"],
+   e:"Valós, egyértelmű helyzetben a bámészkodóhatás gyenge; a „betegnek” többen segítettek, mint a „részegnek” (költség–haszon modell). (15. tétel)" },
+],
+ tf: [
+ { t:1, s:"Le Bon szerint a tömegben az egyén irracionálisabbá és befolyásolhatóbbá válik.", v:true,
+   e:"Le Bon: A tömegek lélektana (1895) – a tömeglélektan klasszikus műve. (1. tétel)" },
+ { t:3, s:"A véletlen mintavétel és a véletlenszerű besorolás ugyanazt jelenti.", v:false,
+   e:"Véletlen mintavétel: ki kerül a mintába (általánosíthatóság). Véletlenszerű besorolás: a mintán belül ki melyik feltételbe kerül (okság, belső validitás). (3. tétel)" },
+ { t:6, s:"A puszta expozíció hatása szerint a gyakori találkozás egy ingerrel általában pozitívabbá teszi az iránta érzett attitűdöt.", v:true,
+   e:"Az ismerősség növeli a kedvelést (Zajonc) – az attitűdváltozás egyik külső forrása. (6. tétel)" },
+ { t:8, s:"LaPiere vizsgálata azt mutatta, hogy a kimondott attitűd jól előre jelzi a tényleges viselkedést.", v:false,
+   e:"Épp az ellenkezőjét: személyesen szinte mindenhol kiszolgálták a kínai párt, levélben a tulajdonosok kb. 90%-a elutasító volt. (8. tétel)" },
+ { t:9, s:"Aronson és Mills kísérletében a súlyos beavatáson átesettek ítélték a legkevésbé vonzónak a csoportot.", v:false,
+   e:"Ők ítélték a legvonzóbbnak – az erőfeszítés igazolása. (9. tétel)" },
+ { t:15, s:"Bandura Bobo baba kísérletében a gyerekek utánozták a felnőtt modell agresszív viselkedését.", v:true,
+   e:"Sőt, kreatívan tovább is fejlesztették – az agresszió társas tanulása. (15. tétel)" },
+ { t:14, s:"Sherif Rablók barlangja kísérletében a közös étkezések és filmnézések önmagukban megszüntették az ellenségeskedést.", v:false,
+   e:"A puszta kapcsolat nem segített; a fölérendelt célok (közös problémák) oldották a konfliktust. (14. tétel)" },
+],
+essays: [
+ { t:5, kind:"Konformitás", q:"Mutassa be Milgram engedelmességi kísérletét (elrendezés és eredmény)! Mely tényezők növelték, illetve csökkentették az engedelmességet, és miért vet fel a kísérlet etikai kérdéseket?",
+   hint:"Kb. 6–10 mondat.",
+   pts:[
+    "Elrendezés: „tanulási” kísérletnek álcázva; a „tanár” a valódi személy, a „tanuló” beépített; hibánként erősödő áramütés 15–450 V-ig, a kísérletvezető folytatásra noszogat.",
+    "Eredmény: mindenki elment 300 V-ig, kb. 65% (Aronsonnál több mint 62%) a 450 V-os fokozatig.",
+    "Növelő tényezők: a kísérletvezető jelenléte, tekintélyes intézmény (Yale 65% vs. Bridgeport 48%), egyenruha.",
+    "Csökkentő tényezők: a tanuló közelsége, telefonos utasítás (25% alá), ha a személy maga választja az áramerősséget.",
+    "Etika: súlyos stressz, a kiszállás nehezítése, kellemetlen önismeret – ma így nem ismételhető meg; tanulság: a helyzet ereje (Aronson első törvénye)."
+   ]},
+ { t:12, kind:"Sztereotípia, előítélet, diszkrimináció", q:"Mutassa be egy választott csoportra vonatkozó példán a sztereotípia, az előítélet és a diszkrimináció fogalmát, majd magyarázza el, hogyan alakulhat ki előítélet már pusztán a csoportokba sorolásból!",
+   hint:"Kb. 6–10 mondat.",
+   pts:[
+    "Sztereotípia (kognitív) – a választott csoportra vonatkozó helyes példával.",
+    "Előítélet (affektív) – helyes példával.",
+    "Diszkrimináció (viselkedéses) – helyes példával.",
+    "Kategorizáció hatásai: a saját csoport változatos, az idegen homogén; a különbségek felnagyítása; saját csoport favorizációja.",
+    "Tajfel minimális csoport kísérlete és/vagy a társas identitás elmélete (Tajfel és Turner): az önértékelés a csoporttagságból is táplálkozik."
+   ]},
+ { t:15, kind:"Kísérleti helyzet elemzése", q:"Egyetemistákat egy szobában kérdőív kitöltésére kérnek. Néhány perc múlva füst kezd szivárogni a szellőzőn át. A résztvevők egy része egyedül van, a többiek két, előre beavatott társsal ülnek, akik nem reagálnak a füstre. A kutatók azt mérik, a résztvevők hány százaléka jelzi a füstöt néhány percen belül. Elemezze a kísérleti helyzetet!",
+   hint:"Térjen ki: melyik kísérlet, változók, eredmény, magyarázat, etika.",
+   pts:[
+    "Azonosítás: Latané és Darley füstös szobás kísérlete – a bámészkodóhatás vizsgálata; hipotézis: mások (passzív) jelenléte csökkenti a beavatkozást.",
+    "Független változó: egyedül vs. passzív beavatott társakkal; függő változó: jelzi-e a füstöt (és mennyi idő alatt).",
+    "Eredmény: egyedül kb. 75% jelezte, közömbös társakkal csak 10%.",
+    "Magyarázat: a helyzet értelmezése (mások passzivitásából arra következtetnek, hogy nincs veszély – pluralisztikus tudatlanság); a segítés döntési lépései közül a 2. lépés sérül.",
+    "Etika/módszertan: megtévesztés, beépített személyek, stressz → utóbeszélgetés; véletlenszerű besorolás."
+   ]},
+]},
+];
+
+
+(function(){
+"use strict";
+const DURATION_MIN = 60;
+const DURATION = DURATION_MIN * 60 * 1000;
+const KEY = "szocpszich-probavizsga-v2";
+const LETTERS = ["A","B","C","D","E"];
+const ESSAY_PTS = 5;
+let CAN_PRINT = false; try { CAN_PRINT = window.self === window.top; } catch(e){}
+const MAX_POINTS = 50;
+// Tanári ponthatárok (elért százalék): 0–50 elégtelen, 51–60 elégséges, 61–75 közepes, 76–90 jó, 91–100 jeles
+const GRADES = [[50,1,"Elégtelen"],[60,2,"Elégséges"],[75,3,"Közepes"],[90,4,"Jó"],[100,5,"Jeles"]];
+function grade(points){ const p = points / MAX_POINTS * 100; for (const [lim,g,n] of GRADES) if (p <= lim + 1e-9) return {g, n, p}; return {g:5, n:"Jeles", p}; }
+function gradeBands(){ // in points (integers) for the table
+  const out=[]; let lo=0, plim=-1;
+  for (const [lim,g,n] of GRADES){ let hi=Math.floor(lim/100*MAX_POINTS+1e-9); if (lim===100) hi=MAX_POINTS; out.push({g,n,lo,hi,plo: plim+1, lim}); lo=hi+1; plim=lim; }
+  return out;
+}
+
+// ---------------------------------------------------------------- storage (per browser; falls back to memory)
+let mem = null;
+function load(){
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){}
+  return mem || {active:null, results:{}, history:{}};
+}
+function save(){ mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load();
+if (!S.results) S.results = {};
+if (!S.history) S.history = {};
+
+// ---------------------------------------------------------------- helpers
+const $ = (sel, el=document) => el.querySelector(sel);
+const app = document.getElementById("app");
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function perm(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function fmt(ms){ ms=Math.max(0,ms); const t=Math.ceil(ms/1000); const m=Math.floor(t/60), s=t%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+function fmtDur(ms){ const t=Math.round(ms/1000); const m=Math.floor(t/60), s=t%60; return m+" perc"+(s? " "+s+" mp":""); }
+function exam(id){ return EXAMS.find(e => e.id === id); }
+function quizList(ex){ return ex.mc.map((q,i)=>({id:"m"+i, type:"mc", i, q})).concat(ex.tf.map((q,i)=>({id:"t"+i, type:"tf", i, q}))); }
+function items(ex, qorder){
+  const quiz = quizList(ex); const by = Object.fromEntries(quiz.map(x=>[x.id,x]));
+  const ordered = (qorder || quiz.map(x=>x.id)).map(id=>by[id]).filter(Boolean);
+  return ordered.concat(ex.essays.map((q,i)=>({id:"e"+i, type:"essay", i, q})));
+}
+function answered(st, x){ return x.type==="essay" ? !!(st.essay[x.id]||"").trim() : st.ans[x.id]!==undefined; }
+function correct(st, x){ return x.type==="mc" ? st.ans[x.id]===0 : (x.type==="tf" ? st.ans[x.id]===x.q.v : false); }
+function dateStr(ts){ const d=new Date(ts); return d.toLocaleDateString("hu-HU")+" "+d.toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"}); }
+function pctClass(p){ return p<=0.5?"low":(p<=0.75?"mid":"high"); }
+function nQuiz(ex){ return ex.mc.length + ex.tf.length; }
+
+let timerId = null;
+function stopTimer(){ if (timerId){ clearInterval(timerId); timerId=null; } }
+
+function gradeTableHtml(highlight){
+  return `<table class="gtab">${gradeBands().map(b=>`<tr class="${highlight===b.g?"me":""}"><td>${b.n} (${b.g})</td><td>${b.lo}–${b.hi} pont</td><td class="muted">${b.plo}–${b.lim}%</td></tr>`).join("")}</table>`;
+}
+
+// ---------------------------------------------------------------- HOME
+function renderHome(){
+  stopTimer();
+  const a = S.active;
+  let activeHtml = "";
+  if (a){
+    const ex = exam(a.examId); const left = a.deadline - Date.now();
+    activeHtml = `<div class="card" style="margin-bottom:16px;border-color:var(--warn)">
+      <div class="row" style="justify-content:space-between">
+        <div><b>Folyamatban: ${esc(ex.title)}</b><div class="muted" style="font-size:.92rem">${left>0? 'Hátralévő idő: <b id="homeLeft">'+fmt(left)+'</b> – az idő közben is telik.':"Az idő lejárt, a vizsga beadható."}</div></div>
+        <div class="row"><button class="btn primary" data-act="resume">${left>0?"Folytatás":"Beadás és eredmény"}</button>
+        <button class="btn ghost" data-act="abandon">Elvetés</button></div>
+      </div></div>`;
+  }
+  const cards = EXAMS.map(ex => {
+    const h = S.history[ex.id] || []; const nq = nQuiz(ex);
+    const best = h.length ? Math.max(...h.map(x=>x.quiz)) : null; const last = h.length ? h[h.length-1] : null;
+    return `<div class="card examcard">
+      <h3>${esc(ex.title)}</h3>
+      <div class="meta">${nq} kvízkérdés (${ex.mc.length} feleletválasztós, ${ex.tf.length} igaz–hamis) + ${ex.essays.length} kifejtős · ${DURATION_MIN} perc · ${MAX_POINTS} pont</div>
+      <div class="row">
+        <button class="btn primary" data-act="start" data-id="${ex.id}" ${a?"disabled":""}>${h.length?"Újrakezdés":"Indítás"}</button>
+        ${S.results[ex.id]?`<button class="btn" data-act="showres" data-id="${ex.id}">Legutóbbi eredmény</button>`:""}
+      </div>
+      ${h.length?`<div class="hist">Próbálkozások: ${h.length} · kvíz legjobb: <b>${best}/${nq}</b> · legutóbbi: ${last.quiz}/${nq} (${dateStr(last.date)})</div>`:""}
+    </div>`;
+  }).join("");
+  app.innerHTML = `<div class="wrap">
+    <div style="padding:8px 0 4px"><span class="pill">BH-NPT054-LT</span></div>
+    <h1>Szociálpszichológia – próbavizsgák</h1>
+    <p class="muted" style="margin-top:0">A Moodle-vizsga szimulációja a tanári leírás szerint (38 kérdés, 50 pont, 60 perc), a tematikus kidolgozás 15 tétele alapján.</p>
+    ${activeHtml}
+    <div class="grid3">${cards}</div>
+    <h2>Szabályok</h2>
+    <div class="card rules"><ul style="margin:0;padding-left:1.2em">
+      <li><b>${DURATION_MIN} perc</b> áll rendelkezésre; a visszaszámláló a képernyő tetején látszik. Ha lejár az idő, a vizsga automatikusan beadódik.</li>
+      <li><b>35 kvízkérdés</b> (feleletválasztós és igaz–hamis, kérdésenként 1 pont) vegyes sorrendben, a végén <b>3 kifejtős</b> kérdés (egyenként ${ESSAY_PTS} pont): konformitás · példa sztereotípiára, előítéletre és diszkriminációra · kísérleti helyzet elemzése.</li>
+      <li>Bármelyik kérdésre visszaléphetsz és módosíthatsz, amíg be nem adod; a bizonytalanokat <b>megjelölheted</b>.</li>
+      <li>Beadás után a kvízt a program javítja; a kifejtősöket a mintaválasz szempontjai alapján <b>te pontozod</b> (a valódi vizsgán a tanár javítja).</li>
+      <li>A haladás ebben a böngészőben mentődik: ha bezárod az oldalt, folytathatod, de az idő közben telik.</li>
+    </ul>
+    <div style="margin-top:12px;font-weight:700">Érdemjegy (tanári ponthatárok, ${MAX_POINTS} pontból)</div>
+    ${gradeTableHtml(0)}
+    <div class="muted" style="font-size:.82rem;margin-top:6px">A pontos pontelosztást a levél nem írja; itt 35 × 1 pont (kvíz) + 3 × ${ESSAY_PTS} pont (kifejtős) = ${MAX_POINTS} pont.</div>
+    </div>
+    <div class="footer">Források: órai diák, Aronson: A társas lény, Smith–Mackie: Szociálpszichológia, Csepeli: Szociálpszichológia – a tematikus kidolgozás alapján. Nem hivatalos gyakorlóanyag.<span class="sig">SteveeeH</span></div>
+  </div>`;
+  app.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const act=b.dataset.act, id=+b.dataset.id;
+    if (act==="start") startExam(id);
+    if (act==="resume") { if (S.active.deadline - Date.now() > 0) renderExam(); else submit(true); }
+    if (act==="abandon") confirmModal("Elveted a folyamatban lévő vizsgát?", "A válaszaid törlődnek, és nem kerül be eredmény.", "Elvetés", () => { S.active=null; save(); renderHome(); }, true);
+    if (act==="showres") renderResults(id);
+  }));
+  if (a && a.deadline - Date.now() > 0){
+    timerId = setInterval(() => {
+      const el = document.getElementById("homeLeft"); const left = S.active ? S.active.deadline - Date.now() : 0;
+      if (!el || left <= 0){ stopTimer(); renderHome(); return; }
+      el.textContent = fmt(left);
+    }, 1000);
+  }
+}
+
+// ---------------------------------------------------------------- EXAM
+function startExam(id){
+  const ex = exam(id); const quiz = quizList(ex);
+  const qorder = perm(quiz.length).map(k => quiz[k].id);
+  const optOrder = {}; ex.mc.forEach((q,i) => optOrder["m"+i] = perm(q.o.length));
+  S.active = { examId:id, startedAt:Date.now(), deadline:Date.now()+DURATION, cur:0, qorder, optOrder, ans:{}, essay:{}, flags:{} };
+  save(); renderExam();
+}
+
+function renderExam(){
+  const a = S.active; const ex = exam(a.examId); const its = items(ex, a.qorder);
+  const it = its[a.cur]; const nAns = its.filter(x=>answered(a,x)).length;
+  let body;
+  if (it.type==="mc"){
+    const ord = a.optOrder[it.id];
+    body = `<div class="typetag">Feleletválasztós · 1 pont</div><div class="qtext">${esc(it.q.q)}</div><div class="opts" role="radiogroup">` +
+      ord.map((oi,pos)=>`<button class="opt ${a.ans[it.id]===oi?"sel":""}" role="radio" aria-checked="${a.ans[it.id]===oi}" data-v="${oi}"><span class="key">${LETTERS[pos]}</span><span class="txt">${esc(it.q.o[oi])}</span></button>`).join("") + `</div>`;
+  } else if (it.type==="tf"){
+    body = `<div class="typetag">Igaz vagy hamis? · 1 pont</div><div class="stmt">${esc(it.q.s)}</div><div class="tfrow" role="radiogroup">
+      <button class="opt ${a.ans[it.id]===true?"sel":""}" role="radio" aria-checked="${a.ans[it.id]===true}" data-v="T">Igaz</button>
+      <button class="opt ${a.ans[it.id]===false?"sel":""}" role="radio" aria-checked="${a.ans[it.id]===false}" data-v="F">Hamis</button></div>`;
+  } else {
+    const txt = a.essay[it.id] || "";
+    body = `<div class="typetag">Kifejtős · ${esc(it.q.kind)} · ${ESSAY_PTS} pont</div><div class="qtext scen">${esc(it.q.q)}</div>
+      <div class="muted" style="margin:-.5rem 0 .6rem;font-size:.92rem">${esc(it.q.hint||"")} A beadás után a mintaválasz szempontjai alapján pontozod.</div>
+      <textarea id="essay" placeholder="Írd ide a válaszodat…">${esc(txt)}</textarea>
+      <div class="muted" id="wc" style="font-size:.85rem;margin-top:4px"></div>`;
+  }
+  const pal = its.map((x,k)=>`<button class="pal ${answered(a,x)?"ans":""} ${k===a.cur?"cur":""} ${a.flags[x.id]?"flg":""} ${x.type==="essay"?"ess":""}" data-go="${k}" aria-label="${k+1}. kérdés">${k+1}</button>`).join("");
+  app.innerHTML = `
+  <div class="topbar"><div class="in">
+    <button class="btn ghost" data-act="home" title="Kilépés a főoldalra" style="padding:.4em .7em">✕</button>
+    <div class="title">${esc(ex.title)}</div>
+    <div class="timer" id="timer">${fmt(a.deadline-Date.now())}</div>
+    <button class="btn primary" data-act="submit">Beadás</button>
+  </div><div class="progress"><div style="width:${nAns/its.length*100}%"></div></div></div>
+  <div class="examgrid">
+    <div><div class="card">
+      <div class="qhead"><span class="qnum">${a.cur+1}. kérdés / ${its.length}</span>
+        <button class="btn flag ${a.flags[it.id]?"on":""}" data-act="flag" style="min-height:36px;padding:.3em .8em;font-size:.9rem">⚑ ${a.flags[it.id]?"Megjelölve":"Megjelölöm"}</button></div>
+      ${body}
+      <div class="navbtns">
+        <button class="btn" data-act="prev" ${a.cur===0?"disabled":""}>← Előző</button>
+        ${a.cur<its.length-1?`<button class="btn primary" data-act="next">Következő →</button>`:`<button class="btn primary" data-act="submit">Beadás</button>`}
+      </div>
+    </div></div>
+    <div class="side"><div class="card">
+      <div style="font-weight:700;margin-bottom:8px" id="palhead">Kérdések · ${nAns}/${its.length} megválaszolva</div>
+      <div class="palette">${pal}</div>
+      <div class="legend"><span class="l1">megválaszolt</span><span class="l2">megjelölt</span><span class="l3">kifejtős</span></div>
+      <div class="kbd">Billentyűk: A–D / 1–4 választ, I / H igaz–hamis, ← → lapoz, M megjelöl.</div>
+    </div></div>
+  </div>`;
+
+  app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    const raw=b.dataset.v; const v = it.type==="tf" ? (raw==="T") : +raw;
+    if (a.ans[it.id]===v) delete a.ans[it.id]; else a.ans[it.id]=v; save(); renderExam();
+  }));
+  const ta = $("#essay");
+  if (ta){
+    const wc = () => { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; $("#wc").textContent = n+" szó"; };
+    wc();
+    ta.addEventListener("input", () => { a.essay[it.id]=ta.value; save(); wc(); updateCounts(); });
+  }
+  app.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+  app.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const act=b.dataset.act;
+    if (act==="prev") go(a.cur-1);
+    if (act==="next") go(a.cur+1);
+    if (act==="flag"){ toggleFlag(); }
+    if (act==="submit") askSubmit();
+    if (act==="home") confirmModal("Kilépsz a főoldalra?", "A vizsga nem adódik be, később folytathatod. Az idő közben is telik.", "Kilépés", () => renderHome());
+  }));
+  startTimer();
+}
+function toggleFlag(){ const a=S.active, it=items(exam(a.examId), a.qorder)[a.cur]; if (a.flags[it.id]) delete a.flags[it.id]; else a.flags[it.id]=true; save(); renderExam(); }
+
+function updateCounts(){
+  const a=S.active, its=items(exam(a.examId), a.qorder);
+  const nAns = its.filter(x=>answered(a,x)).length;
+  const p=$(".progress>div"); if(p) p.style.width=(nAns/its.length*100)+"%";
+  const b=$(`[data-go="${a.cur}"]`); if(b) b.classList.toggle("ans", answered(a, its[a.cur]));
+  const h=$("#palhead"); if(h) h.textContent=`Kérdések · ${nAns}/${its.length} megválaszolva`;
+}
+function go(k){ const a=S.active, n=items(exam(a.examId), a.qorder).length; if (k<0||k>=n) return; a.cur=k; save(); renderExam(); window.scrollTo({top:0}); }
+
+function startTimer(){
+  stopTimer();
+  const tick = () => {
+    if (!S.active) return stopTimer();
+    const left = S.active.deadline - Date.now(); const el = $("#timer"); if (!el) return;
+    el.textContent = fmt(left);
+    el.classList.toggle("warn", left <= 10*60*1000 && left > 60*1000);
+    el.classList.toggle("crit", left <= 60*1000);
+    if (left <= 0){ stopTimer(); submit(true); }
+  };
+  tick(); timerId = setInterval(tick, 500);
+}
+
+function askSubmit(){
+  const a=S.active, its=items(exam(a.examId), a.qorder);
+  const missing = its.map((x,k)=> answered(a,x) ? null : k+1).filter(Boolean);
+  const flagged = its.map((x,k)=> a.flags[x.id] ? k+1 : null).filter(Boolean);
+  confirmModal("Beadod a vizsgát?",
+    (missing.length? `<p>Megválaszolatlan: <b>${missing.length}</b> kérdés (${missing.join(", ")}).</p>` : "<p>Minden kérdésre válaszoltál.</p>") +
+    (flagged.length? `<p>Megjelölt: ${flagged.join(", ")}.</p>` : "") +
+    `<p class="muted">Hátralévő idő: ${fmt(a.deadline-Date.now())}. Beadás után már nem módosíthatsz.</p>`,
+    "Beadás", () => submit(false));
+}
+
+function submit(timeout){
+  stopTimer();
+  const a=S.active; if(!a) return renderHome();
+  const ex=exam(a.examId);
+  const quiz = quizList(ex).filter(x=>correct(a,x)).length;
+  const used = Math.min(Date.now(), a.deadline) - a.startedAt;
+  const res = { examId:a.examId, date:Date.now(), used, timeout:!!timeout, qorder:a.qorder, optOrder:a.optOrder, ans:a.ans, essay:a.essay, flags:a.flags, quiz, self:{} };
+  S.results[a.examId]=res;
+  (S.history[a.examId] = S.history[a.examId] || []).push({date:res.date, quiz, used});
+  S.active=null; save();
+  renderResults(a.examId);
+}
+
+// ---------------------------------------------------------------- RESULTS
+let filter = "all";
+function renderResults(id){
+  stopTimer();
+  const ex=exam(id), r=S.results[id]; if(!r) return renderHome();
+  const its=items(ex, r.qorder); const nq=nQuiz(ex), nE=ex.essays.length;
+  const selfPts = eid => Object.values((r.self||{})[eid]||{}).filter(Boolean).length;
+  const essayScore = () => ex.essays.reduce((s,_,j)=> s + selfPts("e"+j), 0);
+  const essayMax = nE*ESSAY_PTS;
+
+  const tp = {};
+  quizList(ex).forEach(x=>{ const t=x.q.t; (tp[t]=tp[t]||{ok:0,n:0}).n++; if (correct(r,x)) tp[t].ok++; });
+  const topicRows = Object.keys(tp).map(Number).sort((x,y)=>x-y).map(t=>{
+    const p=tp[t].ok/tp[t].n;
+    return `<tr><td class="n">${t}.</td><td>${esc(TOPICS[t])}</td><td class="b"><div class="bar ${pctClass(p)}"><div style="width:${p*100}%"></div></div></td><td class="s">${tp[t].ok}/${tp[t].n}</td></tr>`;
+  }).join("");
+  const weak = Object.keys(tp).map(Number).filter(t=>tp[t].ok/tp[t].n<0.5);
+
+  const cards = its.map((x,k)=>{
+    if (x.type!=="essay"){
+      const ok=correct(r,x), given=r.ans[x.id];
+      if (filter==="wrong" && ok) return ""; if (filter==="flag" && !r.flags[x.id]) return ""; if (filter==="essay") return "";
+      let opts;
+      if (x.type==="mc"){
+        opts = r.optOrder[x.id].map((oi,pos)=>{
+          const cls = oi===0 ? "correct" : (oi===given ? "wrong" : ""); const mark = oi===0 ? "✓" : (oi===given ? "✗" : "");
+          return `<div class="ropt ${cls}"><span class="mark">${mark}</span><span><b>${LETTERS[pos]}</b> ${esc(x.q.o[oi])}${oi===given?' <span class="muted">(a te válaszod)</span>':""}</span></div>`;
+        }).join("");
+      } else {
+        opts = [true,false].map(v=>{
+          const cls = v===x.q.v ? "correct" : (v===given ? "wrong" : ""); const mark = v===x.q.v ? "✓" : (v===given ? "✗" : "");
+          return `<div class="ropt ${cls}"><span class="mark">${mark}</span><span><b>${v?"Igaz":"Hamis"}</b>${v===given?' <span class="muted">(a te válaszod)</span>':""}</span></div>`;
+        }).join("");
+      }
+      return `<div class="card rev"><div class="qhead"><span class="qnum">${k+1}. kérdés <span class="typetag">· ${x.type==="mc"?"feleletválasztós":"igaz–hamis"}</span></span>
+        <span class="row" style="gap:6px">${r.flags[x.id]?'<span class="pill warn">⚑ megjelölted</span>':""}<span class="pill">${x.q.t}. ${esc(TOPICS[x.q.t])}</span>
+        <span class="pill ${ok?"ok":"bad"}">${ok?"helyes":(given===undefined?"nincs válasz":"hibás")}</span></span></div>
+        <div style="font-weight:600;margin-bottom:6px">${esc(x.type==="mc"?x.q.q:x.q.s)}</div>${opts}<div class="expl">${esc(x.q.e)}</div></div>`;
+    } else {
+      if (filter==="wrong") return ""; if (filter==="flag" && !r.flags[x.id]) return "";
+      const sel=(r.self||{})[x.id]||{};
+      const checks = x.q.pts.map((p,j)=>`<label class="check"><input type="checkbox" data-e="${x.id}" data-j="${j}" ${sel[j]?"checked":""}><span>${esc(p)}</span></label>`).join("");
+      return `<div class="card rev"><div class="qhead"><span class="qnum">${k+1}. kérdés <span class="typetag">· kifejtős · ${esc(x.q.kind)}</span></span>
+        <span class="row" style="gap:6px"><span class="pill">${x.q.t}. ${esc(TOPICS[x.q.t])}</span><span class="pill ok" id="es_${x.id}">${selfPts(x.id)}/${ESSAY_PTS} pont</span></span></div>
+        <div class="scen" style="font-weight:600;margin-bottom:8px">${esc(x.q.q)}</div>
+        <div class="muted" style="font-size:.88rem;margin-bottom:4px">A te válaszod:</div>
+        <div class="answerbox">${(r.essay[x.id]||"").trim()? esc(r.essay[x.id]) : '<span class="muted">(nem írtál választ)</span>'}</div>
+        <div style="font-weight:700;margin:14px 0 4px">Mintaválasz szempontjai – pipáld ki, ami benne van a válaszodban (1 pont / szempont):</div>
+        ${checks}</div>`;
+    }
+  }).join("");
+
+  const es=essayScore(), tot=r.quiz+es, gr=grade(tot), qp=r.quiz/nq;
+  app.innerHTML = `<div class="wrap">
+    <div class="row noprint" style="justify-content:space-between;margin-bottom:8px">
+      <button class="btn ghost" data-act="home">← Főoldal</button>
+      <div class="row">${CAN_PRINT?'<button class="btn" data-act="print">Nyomtatás</button>':""}<button class="btn primary" data-act="again">Újra ezt a vizsgát</button></div>
+    </div>
+    <h1>${esc(ex.title)} – eredmény</h1>
+    <div class="muted" style="margin-bottom:12px">${dateStr(r.date)} · felhasznált idő: ${fmtDur(r.used)}${r.timeout?" · <b>lejárt az idő, automatikus beadás</b>":""}</div>
+    <div class="scores">
+      <div class="card"><div class="muted">Kvíz (automatikus)</div><div class="scorebig">${r.quiz} / ${nq}</div><div class="bar ${pctClass(qp)}" style="margin-top:8px"><div style="width:${qp*100}%"></div></div><div class="muted" style="margin-top:4px">${Math.round(qp*100)}%</div></div>
+      <div class="card"><div class="muted">Kifejtős (önértékelés)</div><div class="scorebig" id="essScore">${es} / ${essayMax}</div><div class="muted" style="margin-top:8px">Lent pipáld ki a szempontokat.</div></div>
+      <div class="card"><div class="muted">Összesen</div><div class="scorebig" id="totScore">${tot} / ${MAX_POINTS}</div><div class="bar ${pctClass(tot/MAX_POINTS)}" style="margin-top:8px" id="totBar"><div style="width:${tot/MAX_POINTS*100}%"></div></div><div class="muted" style="margin-top:4px" id="totPct">${Math.round(tot/MAX_POINTS*100)}%</div></div>
+      <div class="card"><div class="muted">Becsült érdemjegy</div><div class="grade" id="gradeTxt">${gr.n} (${gr.g})</div><div class="muted" style="margin-top:8px">A tanári ponthatárok alapján.</div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><div style="font-weight:700">Ponthatárok (${MAX_POINTS} pontból)</div><div id="gtab">${gradeTableHtml(gr.g)}</div>
+      <div class="muted" style="font-size:.82rem;margin-top:6px">A kifejtős pontokat te adod meg – a valódi vizsgán a tanár javítja, így a jegy csak becslés.</div></div>
+    <h2>Tételenként (kvízkérdések)</h2>
+    <div class="card"><table class="topics">${topicRows}</table>
+      ${weak.length? `<div class="notice" style="margin:12px 0 0">Érdemes átismételni: ${weak.map(t=>t+". "+esc(TOPICS[t])).join(" · ")}</div>`:""}
+    </div>
+    <h2>Javítás</h2>
+    <div class="filters noprint">
+      ${[["all","Minden kérdés"],["wrong","Csak a hibás / üres"],["flag","Megjelöltek"],["essay","Kifejtős"]].map(([f,l])=>`<button class="btn ${filter===f?"on":""}" data-filter="${f}">${l}</button>`).join("")}
+    </div>
+    ${cards || '<div class="card muted">Ebben a nézetben nincs kérdés.</div>'}
+  </div>`;
+  app.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{ filter=b.dataset.filter; renderResults(id); }));
+  app.querySelectorAll("input[type=checkbox]").forEach(c=>c.addEventListener("change",()=>{
+    const e=c.dataset.e, j=c.dataset.j; r.self=r.self||{}; r.self[e]=r.self[e]||{}; r.self[e][j]=c.checked; save();
+    const es2=essayScore(), t2=r.quiz+es2, p=t2/MAX_POINTS, g2=grade(t2);
+    $("#essScore").textContent = es2+" / "+essayMax; $("#totScore").textContent = t2+" / "+MAX_POINTS;
+    $("#totPct").textContent = Math.round(p*100)+"%"; const tb=$("#totBar"); tb.className="bar "+pctClass(p); tb.firstElementChild.style.width=(p*100)+"%";
+    $("#gradeTxt").textContent = g2.n+" ("+g2.g+")"; $("#gtab").innerHTML = gradeTableHtml(g2.g);
+    $("#es_"+e).textContent = selfPts(e)+"/"+ESSAY_PTS+" pont";
+  }));
+  app.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    const act=b.dataset.act;
+    if (act==="home") { filter="all"; renderHome(); }
+    if (act==="print") { try { window.print(); } catch(e){} }
+    if (act==="again") { if (S.active) { renderHome(); return; } filter="all"; startExam(id); }
+  }));
+  window.scrollTo({top:0});
+}
+
+// ---------------------------------------------------------------- modal
+function confirmModal(title, html, okLabel, onOk, danger){
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div>${html}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-x>Mégse</button><button class="btn ${danger?"danger":"primary"}" data-ok>${esc(okLabel)}</button></div></div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  m.querySelector("[data-x]").onclick=close;
+  m.addEventListener("click",e=>{ if(e.target===m) close(); });
+  m.querySelector("[data-ok]").onclick=()=>{ close(); onOk(); };
+  m.querySelector("[data-ok]").focus();
+}
+
+// ---------------------------------------------------------------- keyboard
+document.addEventListener("keydown", e=>{
+  if (!S.active || document.querySelector(".modal")) return;
+  if (e.target && (e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT")) return;
+  if (e.ctrlKey||e.metaKey||e.altKey) return;
+  const k=e.key.toLowerCase();
+  if (k==="arrowright"){ go(S.active.cur+1); e.preventDefault(); return; }
+  if (k==="arrowleft"){ go(S.active.cur-1); e.preventDefault(); return; }
+  if (k==="m"){ toggleFlag(); return; }
+  const btns = app.querySelectorAll(".opt"); if (!btns.length) return;
+  let idx = -1;
+  if (btns.length===2){ if (k==="i"||k==="1"||k==="a") idx=0; if (k==="h"||k==="2"||k==="b") idx=1; }
+  else { idx = "abcd".indexOf(k)>=0 ? "abcd".indexOf(k) : "1234".indexOf(k); }
+  if (idx>=0 && btns[idx]) btns[idx].click();
+});
+
+if (S.active){ if (S.active.deadline - Date.now() > 0) renderExam(); else submit(true); }
+else renderHome();
+})();
+</script>
+</body>
+</html>
